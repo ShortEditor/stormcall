@@ -392,10 +392,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   ground.rotation.x = -Math.PI / 2;
   city.add(ground);
 
-  // road grid (lighter strips + dashed lines)
+  // road grid (lighter strips + dashed lane lines, instanced so draw calls stay low)
   const roadMat = new T.MeshStandardMaterial({ color: 0x141a26, roughness: 0.8, metalness: 0.1 });
   const lineMat = new T.MeshBasicMaterial({ color: 0x6d7f9c, transparent: true, opacity: 0.45 });
   const BLOCK = 30, STREET = 14, SPAN = 4;
+  const dashes = [];
   for (let i = -SPAN - 1; i <= SPAN; i++) {
     const c = i * (BLOCK + STREET) + (BLOCK + STREET) / 2;
     for (let axis = 0; axis < 2; axis++) {
@@ -405,12 +406,21 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       m.position.set(axis ? c : 0, 0.02, axis ? 0 : c);
       city.add(m);
       for (let d = -rl / 2 + 6; d < rl / 2; d += 9) {
-        const dash = new T.Mesh(new T.PlaneGeometry(axis ? 0.3 : 3.2, axis ? 3.2 : 0.3), lineMat);
-        dash.rotation.x = -Math.PI / 2;
-        dash.position.set(axis ? c : d, 0.035, axis ? d : c);
-        city.add(dash);
+        dashes.push([axis ? c : d, axis ? d : c, axis]);
       }
     }
+  }
+  {
+    const dGeo = new T.PlaneGeometry(1, 1);
+    const inst = new T.InstancedMesh(dGeo, lineMat, dashes.length);
+    const mtx = new T.Matrix4();
+    const q = new T.Quaternion().setFromEuler(new T.Euler(-Math.PI / 2, 0, 0));
+    dashes.forEach(([x, z, axis], idx) => {
+      mtx.compose(new T.Vector3(x, 0.035, z), q, new T.Vector3(axis ? 0.3 : 3.2, axis ? 3.2 : 0.3, 1));
+      inst.setMatrixAt(idx, mtx);
+    });
+    inst.instanceMatrix.needsUpdate = true;
+    city.add(inst);
   }
 
   // buildings

@@ -700,6 +700,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   cape.position.set(0, -0.10, -0.24);
   cape.scale.set(0.78, 0.92, 1);
   cape.rotation.x = 0.12;
+  cape.visible = false;
   heroG.add(cape);
   const capeBase = capeGeo.attributes.position.array.slice();
 
@@ -1577,8 +1578,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     }
     // the axe sits in the right hand, tilted the way a carried axe hangs
     if (HR.axe.state === 'held' && HR.axeG.parent === HR.heroG) {
-      HR.axeG.position.set(0.46, -0.08, 0.12);
-      HR.axeG.rotation.set(0.1, 0.35, -0.28);
+      HR.axeG.position.set(0.44, -0.24, 0.10);
+      HR.axeG.rotation.set(0.12, 0.3, -0.55);
     }
   }
 
@@ -1593,7 +1594,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         if (o.material) { o.material.color.setHex(0xc08a5e); o.material.metalness = 0.0; o.material.roughness = 0.8; }
       }
     });
-    const model = fit(root, 2.15, 'center');
+    const model = fit(root, 2.35, 'center');
     HR.heroBody.add(model);
     heroMixer = new T.AnimationMixer(model);
     const byName = {};
